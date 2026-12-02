@@ -1,10 +1,11 @@
 param(
     [Parameter(Mandatory=$true)][string]$FilePath,
-    [Parameter(Mandatory=$true)][string]$MapName,
+    [string]$MapName = "",
     [string]$Author = "QuantaDev",
     [string]$Version = "1.0.0",
     [string]$Summary = "Custom map for Sker Ritual.",
     [string]$Game = "Sker Ritual",
+    [ValidateSet("map","download")][string]$Kind = "map",
     [string]$Token = "",
     [string]$ApiBase = "https://sker-workshop-api.fuclu-jd.workers.dev"
 )
@@ -22,8 +23,8 @@ $fileInfo = Get-Item $FilePath
 $totalBytes = $fileInfo.Length
 $chunkSize = 25MB
 
-Write-Host "Starting multipart upload for $fileName ($([Math]::Round($totalBytes/1MB, 2)) MB)..."
-$startBody = @{ filename = $fileName } | ConvertTo-Json
+Write-Host "Starting multipart upload ($Kind) for $fileName ($([Math]::Round($totalBytes/1MB, 2)) MB)..."
+$startBody = @{ filename = $fileName; kind = $Kind } | ConvertTo-Json
 $startRes = Invoke-RestMethod -Method Post -Uri "$ApiBase/api/v1/multipart/start" -Headers $headers -ContentType "application/json" -Body $startBody
 
 $fs = [System.IO.File]::OpenRead($FilePath)

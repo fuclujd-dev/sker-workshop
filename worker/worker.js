@@ -26,11 +26,14 @@ export default {
       });
     }
 
-    // 2. GET /maps/<filename> — direct .skermap download from R2 (not GitHub)
-    if (request.method === "GET" && url.pathname.startsWith("/maps/")) {
-      const key = "maps/" + decodeURIComponent(url.pathname.slice("/maps/".length));
+    // 2. GET /maps/<filename> or /downloads/<filename> — direct download from R2
+    if (request.method === "GET" && (url.pathname.startsWith("/maps/") || url.pathname.startsWith("/downloads/"))) {
+      const isDownload = url.pathname.startsWith("/downloads/");
+      const prefix = isDownload ? "downloads/" : "maps/";
+      const raw = isDownload ? url.pathname.slice("/downloads/".length) : url.pathname.slice("/maps/".length);
+      const key = prefix + decodeURIComponent(raw);
       const obj = await env.MAPS_BUCKET.get(key);
-      if (!obj) return new Response("Map not found", { status: 404, headers: cors });
+      if (!obj) return new Response("File not found", { status: 404, headers: cors });
       const headers = new Headers(cors);
       obj.writeHttpMetadata(headers);
       headers.set("Content-Type", "application/octet-stream");
@@ -104,7 +107,8 @@ export default {
       }
       const body = await request.json();
       const rawName = (body.filename || "custom_map.skermap").replace(/[^a-zA-Z0-9._-]/g, "_");
-      const mpu = await env.MAPS_BUCKET.createMultipartUpload(`maps/${rawName}`);
+      const prefix = body.kind === "download" ? "downloads/" : "maps/";
+      const mpu = await env.MAPS_BUCKET.createMultipartUpload(`${prefix}${rawName}`);
       return new Response(JSON.stringify({ uploadId: mpu.uploadId, key: mpu.key, filename: rawName }), {
         headers: { ...cors, "Content-Type": "application/json" }
       });
@@ -133,6 +137,12 @@ export default {
       await mpu.complete(body.parts);
 
       const rawName = body.filename || body.key.split("/").pop();
+      if (body.key && body.key.startsWith("downloads/")) {
+        const downloadUrl = `${url.origin}/downloads/${encodeURIComponent(rawName)}`;
+        return new Response(JSON.stringify({ ok: true, downloadUrl, key: body.key }), {
+          headers: { ...cors, "Content-Type": "application/json" }
+        });
+      }
       let catalog = { workshop: "Sker Workshop", domain: "https://skerworkshop.xyz", apiVersion: "v1", data: [] };
       const existing = await env.MAPS_BUCKET.get("catalog/maps.json");
       if (existing) { try { catalog = await existing.json(); } catch {} }
