@@ -184,8 +184,7 @@
       <div class="nav-links">
         <a href="#maps">Maps</a>
         <a href="#install">How to Install</a>
-        <a href="./api/v1/maps.json" target="_blank">API v1</a>
-        <a href="https://github.com/fuclujd-dev/sker-workshop" target="_blank">GitHub</a>
+        <a href="#submit" onclick="openSubmitModal(); return false;">Submit Map</a>
         <a id="navLoaderBtn" class="btn btn-primary" style="padding:7px 14px; font-size:13px;" href="https://github.com/fuclujd-dev/Sker-Ritual-Custom-Map-Loader/releases/download/Loader/SkerCustomMaps_Portable_0.1.zip">Download Loader</a>
       </div>
     </div>
@@ -202,17 +201,17 @@
             Download Portable Loader (.zip)
           </a>
           <a class="btn btn-secondary" href="#maps">Browse Maps</a>
-          <a class="btn btn-secondary" href="https://github.com/fuclujd-dev/Sker-Ritual-Custom-Map-Loader/releases" target="_blank">All Releases</a>
+          <button class="btn btn-secondary" onclick="openSubmitModal()">Submit a Map</button>
         </div>
       </div>
       <div class="loader-box">
         <h3>SkerCustomMaps Portable Loader</h3>
-        <div id="loaderMeta" class="loader-meta">SkerCustomMaps_Portable_0.1.zip &bull; 56.7 MB &bull; Release: Loader</div>
+        <div id="loaderMeta" class="loader-meta">SkerCustomMaps_Portable_0.1.zip &bull; 56.7 MB</div>
         <ul class="loader-list">
           <li>Zero-install portable launcher — does not overwrite Steam game files</li>
-          <li>Built-in in-game browser synced with <code>skerworkshop.xyz/api/v1/maps.json</code></li>
+          <li>Built-in in-game browser synced with Sker Workshop</li>
           <li>Supports drag-and-drop <code>.skermap</code> files in <code>CustomMaps\</code></li>
-          <li>Automatic GitHub release update checking</li>
+          <li>Automatic loader update checking</li>
         </ul>
       </div>
     </div>
@@ -243,7 +242,7 @@
     <section id="install" class="section" style="border-top:1px solid var(--border);">
       <div class="section-head">
         <h2>How to Install &amp; Play</h2>
-        <a class="btn btn-secondary" href="https://github.com/fuclujd-dev/sker-workshop/issues" target="_blank">Submit a Map / Report Issue</a>
+        <button class="btn btn-secondary" onclick="openSubmitModal()">Submit a Map for Review</button>
       </div>
       <div class="steps">
         <div class="step">
@@ -267,14 +266,35 @@
 
   <footer>
     <div class="wrap footer-inner">
-      <div><strong>Sker Workshop</strong> &bull; Custom Map Catalog for Sker Ritual</div>
+      <div><strong>Sker Workshop</strong> &bull; Custom Map Hub for Sker Ritual</div>
       <div style="display:flex; gap:16px;">
-        <a href="./api/v1/maps.json" target="_blank">Catalog JSON</a>
-        <a href="https://github.com/fuclujd-dev/sker-workshop" target="_blank">Workshop Repo</a>
-        <a href="https://github.com/fuclujd-dev/Sker-Ritual-Custom-Map-Loader" target="_blank">Loader Repo</a>
+        <a href="#maps">Browse Maps</a>
+        <a href="#install">Install Guide</a>
+        <a href="#submit" onclick="openSubmitModal(); return false;">Submit Map</a>
       </div>
     </div>
   </footer>
+
+  <!-- Creator Submission Modal -->
+  <div id="submitModal" style="display:none; position:fixed; inset:0; z-index:100; background:rgba(0,0,0,0.75); align-items:center; justify-content:center; padding:16px;">
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:14px; max-width:480px; width:100%; padding:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="margin:0;">Submit Map for Review</h3>
+        <button class="btn btn-secondary" style="padding:4px 10px;" onclick="closeSubmitModal()">Close</button>
+      </div>
+      <p style="color:var(--muted); font-size:13px; margin:0 0 14px;">Upload your <code>.skermap</code> package and details. Submissions are reviewed before appearing in the public catalog.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <input id="subName" class="search-box" placeholder="Map Name (e.g. Haunted Manor)" />
+        <input id="subAuthor" class="search-box" placeholder="Author Name" />
+        <input id="subVersion" class="search-box" placeholder="Version (e.g. 1.0.0)" value="1.0.0" />
+        <input id="subContact" class="search-box" placeholder="Discord / Contact (optional)" />
+        <textarea id="subSummary" class="search-box" rows="3" placeholder="Short map description..."></textarea>
+        <input id="subFile" type="file" accept=".skermap" style="color:var(--muted); font-size:13px;" />
+        <button id="subBtn" class="btn btn-primary" onclick="submitMap()">Submit .skermap for Review</button>
+        <div id="subStatus" style="font-size:13px; color:var(--muted);"></div>
+      </div>
+    </div>
+  </div>
 
   <script>
     let allMaps = [];
@@ -374,6 +394,75 @@
         document.getElementById('navLoaderBtn').href = zip.browser_download_url;
         document.getElementById('loaderMeta').textContent = `${zip.name} • ${fmtSize(zip.size)} • Release: ${rel.tag_name}`;
       }).catch(() => {});
+
+    function openSubmitModal() { document.getElementById('submitModal').style.display = 'flex'; }
+    function closeSubmitModal() { document.getElementById('submitModal').style.display = 'none'; }
+
+    async function submitMap() {
+      const fileInput = document.getElementById('subFile');
+      const status = document.getElementById('subStatus');
+      const btn = document.getElementById('subBtn');
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) { status.textContent = 'Please select a .skermap file.'; return; }
+
+      const name = document.getElementById('subName').value.trim() || file.name.replace(/\.skermap$/i, '');
+      const author = document.getElementById('subAuthor').value.trim() || 'Community Creator';
+      const version = document.getElementById('subVersion').value.trim() || '1.0.0';
+      const contact = document.getElementById('subContact').value.trim();
+      const summary = document.getElementById('subSummary').value.trim();
+      const api = 'https://sker-workshop-api.fuclu-jd.workers.dev';
+
+      btn.disabled = true;
+      try {
+        if (file.size <= 80 * 1024 * 1024) {
+          status.textContent = 'Uploading .skermap for review...';
+          const fd = new FormData();
+          fd.append('file', file);
+          fd.append('name', name);
+          fd.append('author', author);
+          fd.append('version', version);
+          fd.append('contact', contact);
+          fd.append('summary', summary);
+          const res = await fetch(`${api}/api/v1/submit`, { method: 'POST', body: fd });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Upload failed');
+          status.style.color = '#3fb950';
+          status.textContent = `Submitted! ID: ${data.submissionId} (pending admin approval).`;
+        } else {
+          const chunkSize = 25 * 1024 * 1024;
+          const totalParts = Math.ceil(file.size / chunkSize);
+          status.textContent = `Starting chunked upload (${totalParts} parts)...`;
+          const startRes = await fetch(`${api}/api/v1/submit/multipart/start`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: file.name })
+          }).then(r => r.json());
+          const parts = [];
+          for (let p = 0; p < totalParts; p++) {
+            status.textContent = `Uploading part ${p + 1} / ${totalParts}...`;
+            const slice = file.slice(p * chunkSize, Math.min(file.size, (p + 1) * chunkSize));
+            const partRes = await fetch(`${api}/api/v1/submit/multipart/part?key=${encodeURIComponent(startRes.key)}&uploadId=${encodeURIComponent(startRes.uploadId)}&partNumber=${p + 1}`, {
+              method: 'PUT', body: slice
+            }).then(r => r.json());
+            parts.push({ partNumber: partRes.partNumber, etag: partRes.etag });
+          }
+          const done = await fetch(`${api}/api/v1/submit/multipart/complete`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              key: startRes.key, uploadId: startRes.uploadId, filename: startRes.filename,
+              submissionId: startRes.submissionId, parts, name, author, version, contact, summary, filesize: file.size
+            })
+          }).then(r => r.json());
+          if (!done.ok) throw new Error(done.error || 'Complete failed');
+          status.style.color = '#3fb950';
+          status.textContent = `Submitted! ID: ${done.submissionId} (pending admin approval).`;
+        }
+      } catch (err) {
+        status.style.color = '#f85149';
+        status.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
     document.getElementById('q').addEventListener('input', render);
     document.getElementById('sortSel').addEventListener('change', render);

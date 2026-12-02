@@ -162,6 +162,153 @@ export default {
       });
     }
 
+    // 5. Public Creator Submission Queue (no UPLOAD_TOKEN needed; saved to pending/ until admin approves)
+    if (request.method === "POST" && url.pathname === "/api/v1/submit") {
+      const form = await request.formData();
+      const file = form.get("file");
+      if (!file || typeof file === "string") {
+        return new Response(JSON.stringify({ error: "Missing .skermap file" }), { status: 400, headers: cors });
+      }
+      const rawName = (file.name || "custom_map.skermap").replace(/[^a-zA-Z0-9._-]/g, "_");
+      const subId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const pendingKey = `pending/${subId}_${rawName}`;
+      const bytes = await file.arrayBuffer();
+      await env.MAPS_BUCKET.put(pendingKey, bytes);
+
+      let pending = [];
+      const existing = await env.MAPS_BUCKET.get("catalog/pending.json");
+      if (existing) { try { pending = await existing.json(); } catch {} }
+      if (!Array.isArray(pending)) pending = [];
+
+      const item = {
+        submissionId: subId,
+        pendingKey,
+        filename: rawName,
+        filesize: bytes.byteLength,
+        name: (form.get("name") || rawName.replace(/\.skermap$/i, "")).toString().trim(),
+        author: (form.get("author") || "Community Creator").toString().trim(),
+        version: (form.get("version") || "1.0.0").toString().trim(),
+        summary: (form.get("summary") || "").toString().trim(),
+        contact: (form.get("contact") || "").toString().trim(),
+        game: (form.get("game") || "Sker Ritual").toString().trim(),
+        submittedAtUtc: new Date().toISOString()
+      };
+      pending.unshift(item);
+      await env.MAPS_BUCKET.put("catalog/pending.json", JSON.stringify(pending, null, 2));
+      return new Response(JSON.stringify({ ok: true, submissionId: subId, message: "Submitted for review!" }), {
+        headers: { ...cors, "Content-Type": "application/json" }
+      });
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/v1/submit/multipart/start") {
+      const body = await request.json();
+      const rawName = (body.filename || "custom_map.skermap").replace(/[^a-zA-Z0-9._-]/g, "_");
+      const subId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const mpu = await env.MAPS_BUCKET.createMultipartUpload(`pending/${subId}_${rawName}`);
+      return new Response(JSON.stringify({ uploadId: mpu.uploadId, key: mpu.key, filename: rawName, submissionId: subId }), {
+        headers: { ...cors, "Content-Type": "application/json" }
+      });
+    }
+
+    if (request.method === "PUT" && url.pathname === "/api/v1/submit/multipart/part") {
+      const key = url.searchParams.get("key");
+      const uploadId = url.searchParams.get("uploadId");
+      if (!key || !key.startsWith("pending/")) return new Response("Invalid key", { status: 400, headers: cors });
+      const partNumber = parseInt(url.searchParams.get("partNumber") || "1", 10);
+      const mpu = env.MAPS_BUCKET.resumeMultipartUpload(key, uploadId);
+      const part = await mpu.uploadPart(partNumber, request.body);
+      return new Response(JSON.stringify({ partNumber: part.partNumber, etag: part.etag }), {
+        headers: { ...cors, "Content-Type": "application/json" }
+      });
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/v1/submit/multipart/complete") {
+      const body = await request.json();
+      if (!body.key || !body.key.startsWith("pending/")) return new Response("Invalid key", { status: 400, headers: cors });
+      const mpu = env.MAPS_BUCKET.resumeMultipartUpload(body.key, body.uploadId);
+      await mpu.complete(body.parts);
+
+      let pending = [];
+      const existing = await env.MAPS_BUCKET.get("catalog/pending.json");
+      if (existing) { try { pending = await existing.json(); } catch {} }
+      if (!Array.isArray(pending)) pending = [];
+
+      const rawName = body.filename || body.key.split("/").pop();
+      const item = {
+        submissionId: body.submissionId || Date.now().toString(),
+        pendingKey: body.key,
+        filename: rawName,
+        filesize: body.filesize || 0,
+        name: body.name || rawName.replace(/\.skermap$/i, ""),
+        author: body.author || "Community Creator",
+        version: body.version || "1.0.0",
+        summary: body.summary || "",
+        contact: body.contact || "",
+        game: body.game || "Sker Ritual",
+        submittedAtUtc: new Date().toISOString()
+      };
+      pending.unshift(item);
+      await env.MAPS_BUCKET.put("catalog/pending.json", JSON.stringify(pending, null, 2));
+      return new Response(JSON.stringify({ ok: true, submissionId: item.submissionId, message: "Submitted for review!" }), {
+        headers: { ...cors, "Content-Type": "application/json" }
+      });
+    }
+
+    // 6. Admin Review Endpoints (UPLOAD_TOKEN required)
+    if (request.method === "GET" && url.pathname === "/api/v1/pending.json") {
+      if (env.UPLOAD_TOKEN && request.headers.get("Authorization") !== `Bearer ${env.UPLOAD_TOKEN}`) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: cors });
+      }
+      const obj = await env.MAPS_BUCKET.get("catalog/pending.json");
+      return new Response(obj ? obj.body : "[]", { headers: { ...cors, "Content-Type": "application/json" } });
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/v1/approve") {
+      if (env.UPLOAD_TOKEN && request.headers.get("Authorization") !== `Bearer ${env.UPLOAD_TOKEN}`) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: cors });
+      }
+      const { submissionId } = await request.json();
+      const pObj = await env.MAPS_BUCKET.get("catalog/pending.json");
+      let pending = pObj ? await pObj.json() : [];
+      const item = pending.find(x => x.submissionId === submissionId);
+      if (!item) return new Response(JSON.stringify({ error: "Submission not found" }), { status: 404, headers: cors });
+
+      const src = await env.MAPS_BUCKET.get(item.pendingKey);
+      if (!src) return new Response(JSON.stringify({ error: "Pending file missing" }), { status: 404, headers: cors });
+      await env.MAPS_BUCKET.put(`maps/${item.filename}`, src.body);
+      await env.MAPS_BUCKET.delete(item.pendingKey);
+
+      let catalog = { workshop: "Sker Workshop", domain: "https://skerworkshop.xyz", apiVersion: "v1", data: [] };
+      const cObj = await env.MAPS_BUCKET.get("catalog/maps.json");
+      if (cObj) { try { catalog = await cObj.json(); } catch {} }
+      if (!Array.isArray(catalog.data)) catalog.data = [];
+
+      const downloadUrl = `${url.origin}/maps/${encodeURIComponent(item.filename)}`;
+      const idx = catalog.data.findIndex(m => m.modfile && m.modfile.filename === item.filename);
+      const entry = {
+        id: idx >= 0 ? catalog.data[idx].id : (catalog.data.reduce((a, b) => Math.max(a, b.id || 0), 0) + 1),
+        name: item.name,
+        summary: item.summary,
+        game: item.game || "Sker Ritual",
+        tags: ["Community"],
+        submitted_by: { username: item.author },
+        modfile: {
+          filename: item.filename,
+          filesize: item.filesize,
+          version: item.version,
+          date_added: Math.floor(Date.now() / 1000),
+          download: { binary_url: downloadUrl }
+        }
+      };
+      if (idx >= 0) catalog.data[idx] = entry;
+      else catalog.data.unshift(entry);
+      await env.MAPS_BUCKET.put("catalog/maps.json", JSON.stringify(catalog, null, 2));
+
+      pending = pending.filter(x => x.submissionId !== submissionId);
+      await env.MAPS_BUCKET.put("catalog/pending.json", JSON.stringify(pending, null, 2));
+      return new Response(JSON.stringify({ ok: true, downloadUrl, entry }), { headers: { ...cors, "Content-Type": "application/json" } });
+    }
+
     return new Response("Sker Workshop API v1", { headers: cors });
   }
 };
