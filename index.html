@@ -3,84 +3,373 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sker Workshop — Custom Maps for Sker Ritual</title>
+  <title>Sker Workshop — Custom Maps &amp; Loader for Sker Ritual</title>
+  <meta name="description" content="Official community workshop for Sker Ritual custom maps, featuring the Portable Custom Map Loader and one-click map catalog." />
   <style>
-    :root { --bg: #0c0d10; --card: #151820; --border: #262b38; --accent: #c9342e; --text: #edf0f7; --muted: #9aa3b5; }
+    :root {
+      --bg: #090a0d;
+      --bg-elev: #11131a;
+      --card: #151822;
+      --card-hover: #1a1e2b;
+      --border: #242938;
+      --accent: #d93829;
+      --accent-hover: #ef4636;
+      --text: #f2f4f8;
+      --muted: #98a2b8;
+      --pill: #1f2433;
+      --success: #2ea043;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
-    header { padding: 28px 24px; border-bottom: 1px solid var(--border); background: radial-gradient(circle at top left, #241315, var(--bg) 60%); }
-    .wrap { max-width: 1100px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: 0.5px; }
-    .sub { color: var(--muted); font-size: 14px; margin: 0; }
-    .toolbar { display: flex; gap: 12px; margin: 24px 0; flex-wrap: wrap; }
-    input[type="search"] { flex: 1; min-width: 240px; padding: 11px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 15px; }
-    .btn { display: inline-block; padding: 10px 16px; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; border: none; cursor: pointer; }
-    .btn.sec { background: #232836; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
-    .card h2 { margin: 0 0 8px; font-size: 19px; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(9, 10, 13, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 18px; letter-spacing: 0.4px; color: var(--text); text-decoration: none;
+    }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, #d93829, #7a1612);
+      display: grid; place-items: center; font-weight: 900; font-size: 15px;
+      box-shadow: 0 0 18px rgba(217, 56, 41, 0.35);
+    }
+    .nav-links { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 44px;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(900px 360px at 15% -10%, rgba(217, 56, 41, 0.20), transparent 65%),
+        radial-gradient(700px 300px at 85% 0%, rgba(59, 130, 246, 0.10), transparent 60%);
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: center;
+    }
+    @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(217, 56, 41, 0.14); border: 1px solid rgba(217, 56, 41, 0.35);
+      color: #ff8b7e; font-size: 12px; font-weight: 600; margin-bottom: 16px;
+    }
+    .hero h1 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; letter-spacing: -0.5px; }
+    .hero p { margin: 0 0 24px; color: var(--muted); font-size: 16px; max-width: 600px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 18px; border-radius: 9px; font-weight: 600; font-size: 14px;
+      text-decoration: none; border: 1px solid transparent; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 18px rgba(217, 56, 41, 0.3); }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary { background: var(--card); border-color: var(--border); color: var(--text); }
+    .btn-secondary:hover { background: var(--card-hover); border-color: #363e54; }
+
+    .loader-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+    .loader-box h3 { margin: 0 0 6px; font-size: 16px; }
+    .loader-meta { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    .loader-list { margin: 0; padding-left: 18px; color: #c7d0e2; font-size: 13px; }
+    .loader-list li { margin-bottom: 6px; }
+
+    /* Toolbar */
+    .section { padding: 36px 0; }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .section-head h2 { margin: 0; font-size: 22px; }
+    .toolbar {
+      display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 22px;
+    }
+    .search-box {
+      flex: 1; min-width: 240px; padding: 11px 14px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 14px;
+    }
+    .search-box:focus { outline: none; border-color: var(--accent); }
+    select {
+      padding: 11px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg-elev); color: var(--text); font-size: 14px;
+    }
+    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-elev); color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Cards */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.15s, transform 0.15s;
+    }
+    .card:hover { border-color: #3a435c; transform: translateY(-2px); }
+    .card-banner {
+      padding: 18px 20px 14px;
+      background: linear-gradient(135deg, #1d2130, #151822);
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .card-banner h3 { margin: 0 0 4px; font-size: 18px; }
+    .game-label { font-size: 12px; color: #ff8b7e; font-weight: 600; }
+    .ver-badge {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+      background: #23293a; color: #cfd6e6; white-space: nowrap;
+    }
+    .card-body { padding: 16px 20px 20px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
     .meta { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
-    .desc { color: #cfd5e3; font-size: 14px; line-height: 1.45; margin-bottom: 16px; }
-    .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
-    .tag { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #222736; color: #b7c0d4; }
-    footer { margin-top: 48px; padding: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; text-align: center; }
-    code { background: #1e222d; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tag { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: var(--pill); color: #b7c0d4; border: 1px solid #2a3042; }
+    .desc { color: #d3d9e6; font-size: 14px; margin: 0 0 18px; }
+    .card-actions { display: flex; gap: 8px; }
+    .card-actions .btn-primary { flex: 1; }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+    .step {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+    }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 7px; background: rgba(217, 56, 41, 0.18);
+      color: #ff8b7e; font-weight: 800; font-size: 13px; display: grid; place-items: center; margin-bottom: 12px;
+    }
+    .step h3 { margin: 0 0 6px; font-size: 16px; }
+    .step p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    code { background: #1e2330; padding: 2px 6px; border-radius: 5px; font-size: 12px; color: #e2e8f0; }
+    footer {
+      margin-top: 32px; padding: 28px 0; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 13px;
+    }
+    .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .footer-inner a { color: var(--muted); text-decoration: none; }
+    .footer-inner a:hover { color: var(--text); }
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <h1>Sker Workshop</h1>
-      <p class="sub">Community custom maps for Sker Ritual &bull; Powered by <code>skerworkshop.xyz/api/v1/maps.json</code></p>
+  <nav>
+    <div class="wrap nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark">SW</span>
+        <span>Sker Workshop</span>
+      </a>
+      <div class="nav-links">
+        <a href="#maps">Maps</a>
+        <a href="#install">How to Install</a>
+        <a href="./api/v1/maps.json" target="_blank">API v1</a>
+        <a href="https://github.com/fuclujd-dev/sker-workshop" target="_blank">GitHub</a>
+        <a id="navLoaderBtn" class="btn btn-primary" style="padding:7px 14px; font-size:13px;" href="https://github.com/fuclujd-dev/Sker-Ritual-Custom-Map-Loader/releases/download/Loader/SkerCustomMaps_Portable_0.1.zip">Download Loader</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Community Custom Map Hub &bull; skerworkshop.xyz</div>
+        <h1>Custom Maps &amp; Portable Loader for Sker Ritual</h1>
+        <p>Browse, download, and launch community-built <code>.skermap</code> conversions directly from the in-game Workshop browser or via standalone package download.</p>
+        <div class="cta-row">
+          <a id="heroLoaderBtn" class="btn btn-primary" href="https://github.com/fuclujd-dev/Sker-Ritual-Custom-Map-Loader/releases/download/Loader/SkerCustomMaps_Portable_0.1.zip">
+            Download Portable Loader (.zip)
+          </a>
+          <a class="btn btn-secondary" href="#maps">Browse Maps</a>
+          <a class="btn btn-secondary" href="https://github.com/fuclujd-dev/Sker-Ritual-Custom-Map-Loader/releases" target="_blank">All Releases</a>
+        </div>
+      </div>
+      <div class="loader-box">
+        <h3>SkerCustomMaps Portable Loader</h3>
+        <div id="loaderMeta" class="loader-meta">SkerCustomMaps_Portable_0.1.zip &bull; 56.7 MB &bull; Release: Loader</div>
+        <ul class="loader-list">
+          <li>Zero-install portable launcher — does not overwrite Steam game files</li>
+          <li>Built-in in-game browser synced with <code>skerworkshop.xyz/api/v1/maps.json</code></li>
+          <li>Supports drag-and-drop <code>.skermap</code> files in <code>CustomMaps\</code></li>
+          <li>Automatic GitHub release update checking</li>
+        </ul>
+      </div>
     </div>
   </header>
-  <main class="wrap" style="padding: 0 24px;">
-    <div class="toolbar">
-      <input id="q" type="search" placeholder="Search maps, authors, or tags..." />
-      <a class="btn sec" href="./api/v1/maps.json" target="_blank">API JSON</a>
-      <a class="btn sec" href="https://github.com/fuclujd-dev/sker-workshop" target="_blank">GitHub Repo</a>
-    </div>
-    <div id="grid" class="grid"><p style="color:var(--muted)">Loading maps...</p></div>
+
+  <main class="wrap">
+    <section id="maps" class="section">
+      <div class="section-head">
+        <h2>Available Maps <span id="mapCount" style="color:var(--muted); font-size:15px; font-weight:500;"></span></h2>
+        <div class="filter-pills" id="tagFilters">
+          <button class="pill active" data-tag="all">All</button>
+          <button class="pill" data-tag="BO2">BO2</button>
+          <button class="pill" data-tag="Survival">Survival</button>
+          <button class="pill" data-tag="Preview">Preview</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input id="q" class="search-box" type="search" placeholder="Search by map name, author, game, or tag..." />
+        <select id="sortSel">
+          <option value="newest">Sort: Newest</option>
+          <option value="name">Sort: Name (A–Z)</option>
+          <option value="size">Sort: Largest First</option>
+        </select>
+      </div>
+      <div id="grid" class="grid"><p style="color:var(--muted)">Loading catalog...</p></div>
+    </section>
+
+    <section id="install" class="section" style="border-top:1px solid var(--border);">
+      <div class="section-head">
+        <h2>How to Install &amp; Play</h2>
+        <a class="btn btn-secondary" href="https://github.com/fuclujd-dev/sker-workshop/issues" target="_blank">Submit a Map / Report Issue</a>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Download &amp; Extract Loader</h3>
+          <p>Download <code>SkerCustomMaps_Portable_0.1.zip</code> above and extract it to any folder (outside your Sker Ritual install folder is fine).</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Add Maps to CustomMaps</h3>
+          <p>Download any <code>.skermap</code> package below and place it inside the <code>CustomMaps\</code> folder — or browse directly in-game via Sker Workshop.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Launch Sker Ritual</h3>
+          <p>Run <code>SkerCustomMapsLauncher.exe</code>. It temporarily stages the custom map engine, launches Sker Ritual, and cleanly restores your game directory on exit.</p>
+        </div>
+      </div>
+    </section>
   </main>
+
   <footer>
-    Drop downloaded <code>.skermap</code> files into <code>CustomMaps\</code> or browse directly inside <strong>SkerCustomMapsLauncher</strong>.
+    <div class="wrap footer-inner">
+      <div><strong>Sker Workshop</strong> &bull; Custom Map Catalog for Sker Ritual</div>
+      <div style="display:flex; gap:16px;">
+        <a href="./api/v1/maps.json" target="_blank">Catalog JSON</a>
+        <a href="https://github.com/fuclujd-dev/sker-workshop" target="_blank">Workshop Repo</a>
+        <a href="https://github.com/fuclujd-dev/Sker-Ritual-Custom-Map-Loader" target="_blank">Loader Repo</a>
+      </div>
+    </div>
   </footer>
+
   <script>
     let allMaps = [];
+    let activeTag = 'all';
     const fmtSize = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : (b / 1024).toFixed(0) + ' KB';
-    function render(list) {
+
+    function copyUrl(btn, url) {
+      navigator.clipboard.writeText(url).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = prev, 1500);
+      });
+    }
+
+    function render() {
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      const sort = document.getElementById('sortSel').value;
+      let list = allMaps.filter(m => {
+        const tagOk = activeTag === 'all' || (m.tags || []).some(t => t.toLowerCase() === activeTag.toLowerCase());
+        const textOk = !q ||
+          (m.name || '').toLowerCase().includes(q) ||
+          (m.summary || '').toLowerCase().includes(q) ||
+          (m.game || '').toLowerCase().includes(q) ||
+          ((m.submitted_by && m.submitted_by.username) || '').toLowerCase().includes(q) ||
+          (m.tags || []).some(t => t.toLowerCase().includes(q));
+        return tagOk && textOk;
+      });
+
+      if (sort === 'name') list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      else if (sort === 'size') list.sort((a, b) => ((b.modfile && b.modfile.filesize) || 0) - ((a.modfile && a.modfile.filesize) || 0));
+      else list.sort((a, b) => ((b.modfile && b.modfile.date_added) || 0) - ((a.modfile && a.modfile.date_added) || 0));
+
+      document.getElementById('mapCount').textContent = `(${list.length})`;
       const grid = document.getElementById('grid');
-      if (!list.length) { grid.innerHTML = '<p style="color:var(--muted)">No matching maps found.</p>'; return; }
+      if (!list.length) {
+        grid.innerHTML = '<p style="color:var(--muted)">No matching maps found.</p>';
+        return;
+      }
+
       grid.innerHTML = list.map(m => {
         const mf = m.modfile || {};
         const dl = (mf.download && mf.download.binary_url) || '#';
         const author = (m.submitted_by && m.submitted_by.username) || 'Community';
         const tags = (m.tags || []).map(t => `<span class="tag">${t}</span>`).join('');
         return `<article class="card">
-          <div>
-            <h2>${m.name}</h2>
-            <div class="meta">By ${author} &bull; v${mf.version || '1.0.0'} &bull; ${fmtSize(mf.filesize || 0)}</div>
-            <div class="tags">${tags}</div>
-            <p class="desc">${m.summary || ''}</p>
+          <div class="card-banner">
+            <div>
+              <div class="game-label">${m.game || 'Custom Map'}</div>
+              <h3>${m.name}</h3>
+            </div>
+            <span class="ver-badge">v${mf.version || '1.0.0'}</span>
           </div>
-          <a class="btn" href="${dl}">Download ${mf.filename || 'Map'}</a>
+          <div class="card-body">
+            <div>
+              <div class="meta">By <strong>${author}</strong> &bull; ${fmtSize(mf.filesize || 0)} &bull; <code>${mf.filename || 'map.skermap'}</code></div>
+              <div class="tags">${tags}</div>
+              <p class="desc">${m.summary || ''}</p>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-primary" href="${dl}">Download .skermap</a>
+              <button class="btn btn-secondary" onclick="copyUrl(this, '${dl.replace(/'/g, "\\'")}')">Copy URL</button>
+            </div>
+          </div>
         </article>`;
       }).join('');
     }
+
     fetch('./api/v1/maps.json').then(r => r.json()).then(d => {
       allMaps = d.data || [];
-      render(allMaps);
+      render();
     }).catch(() => {
       document.getElementById('grid').innerHTML = '<p style="color:#f66">Failed to load api/v1/maps.json</p>';
     });
-    document.getElementById('q').addEventListener('input', e => {
-      const q = e.target.value.trim().toLowerCase();
-      render(allMaps.filter(m =>
-        (m.name || '').toLowerCase().includes(q) ||
-        (m.summary || '').toLowerCase().includes(q) ||
-        ((m.submitted_by && m.submitted_by.username) || '').toLowerCase().includes(q) ||
-        (m.tags || []).some(t => t.toLowerCase().includes(q))
-      ));
+
+    // Keep Loader download button synced with latest GitHub Release
+    fetch('https://api.github.com/repos/fuclujd-dev/Sker-Ritual-Custom-Map-Loader/releases/latest')
+      .then(r => r.ok ? r.json() : null)
+      .then(rel => {
+        if (!rel || !rel.assets) return;
+        const zip = rel.assets.find(a => a.name && a.name.toLowerCase().endsWith('.zip'));
+        if (!zip) return;
+        document.getElementById('heroLoaderBtn').href = zip.browser_download_url;
+        document.getElementById('navLoaderBtn').href = zip.browser_download_url;
+        document.getElementById('loaderMeta').textContent = `${zip.name} • ${fmtSize(zip.size)} • Release: ${rel.tag_name}`;
+      }).catch(() => {});
+
+    document.getElementById('q').addEventListener('input', render);
+    document.getElementById('sortSel').addEventListener('change', render);
+    document.querySelectorAll('#tagFilters .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#tagFilters .pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTag = btn.dataset.tag;
+        render();
+      });
     });
   </script>
 </body>
