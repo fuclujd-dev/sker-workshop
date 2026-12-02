@@ -3,13 +3,15 @@ export default {
     const url = new URL(request.url);
     const cors = {
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
     };
 
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: cors });
     }
+
+    try {
 
     // 1. GET /api/v1/maps.json — returns mod.io-compatible catalog from R2
     if (request.method === "GET" && url.pathname === "/api/v1/maps.json") {
@@ -310,5 +312,11 @@ export default {
     }
 
     return new Response("Sker Workshop API v1", { headers: cors });
+    } catch (err) {
+      return new Response(JSON.stringify({ error: err?.message || String(err), stack: err?.stack || "" }), {
+        status: 500,
+        headers: { ...cors, "Content-Type": "application/json" }
+      });
+    }
   }
 };

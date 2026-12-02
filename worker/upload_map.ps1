@@ -9,6 +9,7 @@ param(
     [string]$ApiBase = "https://sker-workshop-api.fuclu-jd.workers.dev"
 )
 
+$ErrorActionPreference = "Stop"
 if (!(Test-Path $FilePath)) { throw "File not found: $FilePath" }
 if ([string]::IsNullOrWhiteSpace($Token)) {
     $sec = Read-Host "Enter UPLOAD_TOKEN" -AsSecureString
