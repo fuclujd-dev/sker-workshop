@@ -1,0 +1,11 @@
+name = "sker-workshop-api"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[[r2_buckets]]
+binding = "MAPS_BUCKET"
+bucket_name = "sker-workshop-maps"
+
+# Set a creator upload key with:
+#   npx wrangler secret put UPLOAD_TOKEN
+# Bind custom domain `api.skerworkshop.xyz` in Cloudflare Dashboard -> Workers -> Triggers -> Custom Domains

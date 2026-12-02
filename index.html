@@ -342,12 +342,15 @@
       }).join('');
     }
 
-    fetch('./api/v1/maps.json').then(r => r.json()).then(d => {
-      allMaps = d.data || [];
-      render();
-    }).catch(() => {
-      document.getElementById('grid').innerHTML = '<p style="color:#f66">Failed to load api/v1/maps.json</p>';
-    });
+    fetch('https://api.skerworkshop.xyz/api/v1/maps.json')
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .catch(() => fetch('./api/v1/maps.json').then(r => r.json()))
+      .then(d => {
+        allMaps = d.data || [];
+        render();
+      }).catch(() => {
+        document.getElementById('grid').innerHTML = '<p style="color:#f66">Failed to load Sker Workshop catalog.</p>';
+      });
 
     // Keep Loader download button synced with latest GitHub Release
     fetch('https://api.github.com/repos/fuclujd-dev/Sker-Ritual-Custom-Map-Loader/releases/latest')
