@@ -32,12 +32,26 @@ $partNum = 1
 $buf = New-Object byte[] $chunkSize
 
 try {
-    while (($read = $fs.Read($buf, 0, $chunkSize)) -gt 0) {
-        $chunk = if ($read -eq $chunkSize) { $buf } else { $buf[0..($read - 1)] }
-        Write-Host "  Uploading part $partNum ($([Math]::Round($read/1MB, 2)) MB)..."
+    while ($true) {
+        $totalRead = 0
+        while ($totalRead -lt $chunkSize) {
+            $r = $fs.Read($buf, $totalRead, $chunkSize - $totalRead)
+            if ($r -eq 0) { break }
+            $totalRead += $r
+        }
+        if ($totalRead -eq 0) { break }
+
+        if ($totalRead -eq $chunkSize) {
+            $chunk = $buf
+        } else {
+            $chunk = New-Object byte[] $totalRead
+            [Array]::Copy($buf, 0, $chunk, 0, $totalRead)
+        }
+
+        Write-Host "  Uploading part $partNum ($totalRead bytes)..."
         $partUrl = "$ApiBase/api/v1/multipart/part?key=$([Uri]::EscapeDataString($startRes.key))&uploadId=$([Uri]::EscapeDataString($startRes.uploadId))&partNumber=$partNum"
         $partRes = Invoke-RestMethod -Method Put -Uri $partUrl -Headers $headers -ContentType "application/octet-stream" -Body $chunk
-        $parts += @{ partNumber = $partRes.partNumber; etag = $partRes.etag }
+        $parts += @{ partNumber = [int]$partRes.partNumber; etag = [string]$partRes.etag }
         $partNum++
     }
 }
