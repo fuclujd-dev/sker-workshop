@@ -342,13 +342,24 @@
       }).join('');
     }
 
-    fetch('https://api.skerworkshop.xyz/api/v1/maps.json')
+    fetch('https://sker-workshop-api.fuclu-jd.workers.dev/api/v1/maps.json')
       .then(r => r.ok ? r.json() : Promise.reject())
-      .catch(() => fetch('./api/v1/maps.json').then(r => r.json()))
       .then(d => {
-        allMaps = d.data || [];
+        if (d && Array.isArray(d.data) && d.data.length > 0) {
+          allMaps = d.data;
+          render();
+          return;
+        }
+        return fetch('./api/v1/maps.json').then(r => r.json()).then(fb => {
+          allMaps = (fb && fb.data) || [];
+          render();
+        });
+      })
+      .catch(() => fetch('./api/v1/maps.json').then(r => r.json()).then(d => {
+        allMaps = (d && d.data) || [];
         render();
-      }).catch(() => {
+      }))
+      .catch(() => {
         document.getElementById('grid').innerHTML = '<p style="color:#f66">Failed to load Sker Workshop catalog.</p>';
       });
 
