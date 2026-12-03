@@ -355,6 +355,21 @@ export default {
       return new Response(JSON.stringify({ ok: true, rejected: submissionId }), { headers: { ...cors, "Content-Type": "application/json" } });
     }
 
+    if (request.method === "POST" && url.pathname === "/api/v1/bug") {
+      const body = await request.json();
+      const id = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const entry = {
+        id,
+        area: body.area || "General",
+        contact: body.contact || "Anonymous",
+        details: body.details || "",
+        page: body.page || "",
+        submittedAtUtc: new Date().toISOString()
+      };
+      await env.MAPS_BUCKET.put(`bugs/${id}.json`, JSON.stringify(entry, null, 2));
+      return new Response(JSON.stringify({ ok: true, id }), { headers: { ...cors, "Content-Type": "application/json" } });
+    }
+
     return new Response("Sker Workshop API v1", { headers: cors });
     } catch (err) {
       return new Response(JSON.stringify({ error: err?.message || String(err), stack: err?.stack || "" }), {

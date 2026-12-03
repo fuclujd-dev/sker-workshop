@@ -185,6 +185,7 @@
         <a href="#maps">Maps</a>
         <a href="#install">How to Install</a>
         <a href="#submit" onclick="openSubmitModal(); return false;">Submit Map</a>
+        <a href="#bug" onclick="openBugModal(); return false;">Report Bug</a>
         <a id="navLoaderBtn" class="btn btn-primary" style="padding:7px 14px; font-size:13px;" href="https://sker-workshop-api.fuclu-jd.workers.dev/downloads/SkerCustomMaps_Portable_0.1.zip">Download Loader</a>
       </div>
     </div>
@@ -196,6 +197,9 @@
         <div class="eyebrow">Community Custom Map Hub &bull; skerworkshop.xyz</div>
         <h1>Custom Maps &amp; Portable Loader for Sker Ritual</h1>
         <p>Browse, download, and launch community-built <code>.skermap</code> conversions directly from the in-game Workshop browser or via standalone package download.</p>
+        <div style="background:rgba(210,153,34,0.12); border:1px solid rgba(210,153,34,0.45); color:#f0c674; border-radius:10px; padding:12px 14px; font-size:13px; margin:0 0 18px; line-height:1.5;">
+          <strong>Early Release Notice:</strong> Sker Workshop, the Portable Loader, and SkerMapStudio are brand new and actively in development. You may run into bugs — please <a href="#bug" onclick="openBugModal(); return false;" style="color:#fff; text-decoration:underline; font-weight:700;">report any issues</a> so they can be addressed!
+        </div>
         <div class="cta-row">
           <a id="heroLoaderBtn" class="btn btn-primary" href="https://sker-workshop-api.fuclu-jd.workers.dev/downloads/SkerCustomMaps_Portable_0.1.zip">
             Download Portable Loader (.zip)
@@ -274,6 +278,7 @@
         <a href="#maps">Browse Maps</a>
         <a href="#install">Install Guide</a>
         <a href="#submit" onclick="openSubmitModal(); return false;">Submit Map</a>
+        <a href="#bug" onclick="openBugModal(); return false;">Report Bug</a>
       </div>
     </div>
   </footer>
@@ -295,6 +300,29 @@
         <input id="subFile" type="file" accept=".skermap" style="color:var(--muted); font-size:13px;" />
         <button id="subBtn" class="btn btn-primary" onclick="submitMap()">Submit .skermap for Review</button>
         <div id="subStatus" style="font-size:13px; color:var(--muted);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bug Report Modal -->
+  <div id="bugModal" style="display:none; position:fixed; inset:0; z-index:100; background:rgba(0,0,0,0.75); align-items:center; justify-content:center; padding:16px;">
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:14px; max-width:480px; width:100%; padding:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="margin:0;">Report a Bug</h3>
+        <button class="btn btn-secondary" style="padding:4px 10px;" onclick="closeBugModal()">Close</button>
+      </div>
+      <p style="color:var(--muted); font-size:13px; margin:0 0 14px;">Found an issue with the Portable Loader, Creator Studio, website, or a map? Send a report to <strong>fuclu.jd@gmail.com</strong>.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <select id="bugArea" class="search-box">
+          <option value="Portable Loader">Portable Loader</option>
+          <option value="Creator Studio (SkerMapStudio)">Creator Studio (SkerMapStudio)</option>
+          <option value="Website (skerworkshop.xyz)">Website (skerworkshop.xyz)</option>
+          <option value="Custom Map">Custom Map</option>
+        </select>
+        <input id="bugContact" class="search-box" placeholder="Your Discord / Email (optional)" />
+        <textarea id="bugDetails" class="search-box" rows="4" placeholder="Describe what happened and how to reproduce it..."></textarea>
+        <button id="bugBtn" class="btn btn-primary" onclick="submitBugReport()">Send Bug Report</button>
+        <div id="bugStatus" style="font-size:13px; color:var(--muted);"></div>
       </div>
     </div>
   </div>
@@ -388,6 +416,35 @@
 
     function openSubmitModal() { document.getElementById('submitModal').style.display = 'flex'; }
     function closeSubmitModal() { document.getElementById('submitModal').style.display = 'none'; }
+    function openBugModal() { document.getElementById('bugModal').style.display = 'flex'; }
+    function closeBugModal() { document.getElementById('bugModal').style.display = 'none'; }
+
+    async function submitBugReport() {
+      const area = document.getElementById('bugArea').value;
+      const contact = document.getElementById('bugContact').value.trim() || 'Anonymous';
+      const details = document.getElementById('bugDetails').value.trim();
+      const status = document.getElementById('bugStatus');
+      const btn = document.getElementById('bugBtn');
+      if (!details) { status.style.color = '#f85149'; status.textContent = 'Please describe the bug first.'; return; }
+
+      btn.disabled = true;
+      status.style.color = 'var(--muted)';
+      status.textContent = 'Sending bug report...';
+      try {
+        await fetch('https://sker-workshop-api.fuclu-jd.workers.dev/api/v1/bug', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ area, contact, details, page: location.href })
+        });
+      } catch {}
+
+      const subject = encodeURIComponent(`[Sker Workshop Bug] ${area}`);
+      const body = encodeURIComponent(`Area: ${area}\nContact: ${contact}\n\nDetails:\n${details}\n`);
+      window.location.href = `mailto:fuclu.jd@gmail.com?subject=${subject}&body=${body}`;
+      status.style.color = '#3fb950';
+      status.textContent = 'Bug report logged! Opening your email client to send to fuclu.jd@gmail.com.';
+      btn.disabled = false;
+    }
 
     async function submitMap() {
       const fileInput = document.getElementById('subFile');
