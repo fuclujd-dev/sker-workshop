@@ -185,7 +185,7 @@
         <a href="#maps">Maps</a>
         <a href="#install">How to Install</a>
         <a href="#submit" onclick="openSubmitModal(); return false;">Submit Map</a>
-        <a id="navLoaderBtn" class="btn btn-primary" style="padding:7px 14px; font-size:13px;" href="https://github.com/fuclujd-dev/Sker-Ritual-Custom-Map-Loader/releases/download/Loader/SkerCustomMaps_Portable_0.1.zip">Download Loader</a>
+        <a id="navLoaderBtn" class="btn btn-primary" style="padding:7px 14px; font-size:13px;" href="https://sker-workshop-api.fuclu-jd.workers.dev/downloads/SkerCustomMaps_Portable_0.1.zip">Download Loader</a>
       </div>
     </div>
   </nav>
@@ -197,8 +197,11 @@
         <h1>Custom Maps &amp; Portable Loader for Sker Ritual</h1>
         <p>Browse, download, and launch community-built <code>.skermap</code> conversions directly from the in-game Workshop browser or via standalone package download.</p>
         <div class="cta-row">
-          <a id="heroLoaderBtn" class="btn btn-primary" href="https://github.com/fuclujd-dev/Sker-Ritual-Custom-Map-Loader/releases/download/Loader/SkerCustomMaps_Portable_0.1.zip">
+          <a id="heroLoaderBtn" class="btn btn-primary" href="https://sker-workshop-api.fuclu-jd.workers.dev/downloads/SkerCustomMaps_Portable_0.1.zip">
             Download Portable Loader (.zip)
+          </a>
+          <a id="heroCreatorKitBtn" class="btn btn-secondary" href="https://sker-workshop-api.fuclu-jd.workers.dev/downloads/SkerMapStudio_CreatorKit.zip">
+            Download Creator Kit (.zip)
           </a>
           <a class="btn btn-secondary" href="#maps">Browse Maps</a>
           <button class="btn btn-secondary" onclick="openSubmitModal()">Submit a Map</button>
@@ -382,18 +385,6 @@
       .catch(() => {
         document.getElementById('grid').innerHTML = '<p style="color:#f66">Failed to load Sker Workshop catalog.</p>';
       });
-
-    // Keep Loader download button synced with latest GitHub Release
-    fetch('https://api.github.com/repos/fuclujd-dev/Sker-Ritual-Custom-Map-Loader/releases/latest')
-      .then(r => r.ok ? r.json() : null)
-      .then(rel => {
-        if (!rel || !rel.assets) return;
-        const zip = rel.assets.find(a => a.name && a.name.toLowerCase().endsWith('.zip'));
-        if (!zip) return;
-        document.getElementById('heroLoaderBtn').href = zip.browser_download_url;
-        document.getElementById('navLoaderBtn').href = zip.browser_download_url;
-        document.getElementById('loaderMeta').textContent = `${zip.name} • ${fmtSize(zip.size)} • Release: ${rel.tag_name}`;
-      }).catch(() => {});
 
     function openSubmitModal() { document.getElementById('submitModal').style.display = 'flex'; }
     function closeSubmitModal() { document.getElementById('submitModal').style.display = 'none'; }
