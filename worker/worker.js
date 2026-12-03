@@ -321,6 +321,40 @@ export default {
       return new Response(JSON.stringify({ ok: true, downloadUrl, entry }), { headers: { ...cors, "Content-Type": "application/json" } });
     }
 
+    if (request.method === "GET" && url.pathname === "/api/v1/pending/download") {
+      if (env.UPLOAD_TOKEN && request.headers.get("Authorization") !== `Bearer ${env.UPLOAD_TOKEN}`) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: cors });
+      }
+      const submissionId = url.searchParams.get("submissionId");
+      const pObj = await env.MAPS_BUCKET.get("catalog/pending.json");
+      const pending = pObj ? await pObj.json() : [];
+      const item = Array.isArray(pending) ? pending.find(x => x.submissionId === submissionId) : null;
+      if (!item) return new Response(JSON.stringify({ error: "Submission not found" }), { status: 404, headers: cors });
+      const obj = await env.MAPS_BUCKET.get(item.pendingKey);
+      if (!obj) return new Response(JSON.stringify({ error: "Pending file missing" }), { status: 404, headers: cors });
+      const headers = new Headers(cors);
+      obj.writeHttpMetadata(headers);
+      headers.set("Content-Type", "application/octet-stream");
+      headers.set("Content-Disposition", `attachment; filename="${item.filename}"`);
+      return new Response(obj.body, { headers });
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/v1/reject") {
+      if (env.UPLOAD_TOKEN && request.headers.get("Authorization") !== `Bearer ${env.UPLOAD_TOKEN}`) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: cors });
+      }
+      const { submissionId } = await request.json();
+      const pObj = await env.MAPS_BUCKET.get("catalog/pending.json");
+      let pending = pObj ? await pObj.json() : [];
+      if (!Array.isArray(pending)) pending = [];
+      const item = pending.find(x => x.submissionId === submissionId);
+      if (!item) return new Response(JSON.stringify({ error: "Submission not found" }), { status: 404, headers: cors });
+      await env.MAPS_BUCKET.delete(item.pendingKey);
+      pending = pending.filter(x => x.submissionId !== submissionId);
+      await env.MAPS_BUCKET.put("catalog/pending.json", JSON.stringify(pending, null, 2));
+      return new Response(JSON.stringify({ ok: true, rejected: submissionId }), { headers: { ...cors, "Content-Type": "application/json" } });
+    }
+
     return new Response("Sker Workshop API v1", { headers: cors });
     } catch (err) {
       return new Response(JSON.stringify({ error: err?.message || String(err), stack: err?.stack || "" }), {
