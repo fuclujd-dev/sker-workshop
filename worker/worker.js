@@ -35,8 +35,40 @@ function toHex(buf) {
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
+async function recordDownload(env, key, fileSize) {
+  try {
+    const statsKey = "analytics/downloads.json";
+    let stats = { updatedAt: null, totalDownloads: 0, byFile: {} };
+    const existing = await env.MAPS_BUCKET.get(statsKey);
+    if (existing) {
+      try {
+        const parsed = await existing.json();
+        if (parsed && typeof parsed === "object") {
+          stats.totalDownloads = Number(parsed.totalDownloads) || 0;
+          stats.byFile = parsed.byFile && typeof parsed.byFile === "object" ? parsed.byFile : {};
+        }
+      } catch {}
+    }
+    const now = new Date();
+    const iso = now.toISOString();
+    const day = iso.slice(0, 10);
+    const entry = stats.byFile[key] || { count: 0, bytes: fileSize || 0, lastDownloadedAt: null, daily: {} };
+    entry.count = (Number(entry.count) || 0) + 1;
+    entry.bytes = fileSize || entry.bytes || 0;
+    entry.lastDownloadedAt = iso;
+    entry.daily = entry.daily && typeof entry.daily === "object" ? entry.daily : {};
+    entry.daily[day] = (Number(entry.daily[day]) || 0) + 1;
+    stats.byFile[key] = entry;
+    stats.totalDownloads += 1;
+    stats.updatedAt = iso;
+    await env.MAPS_BUCKET.put(statsKey, JSON.stringify(stats, null, 2), {
+      httpMetadata: { contentType: "application/json; charset=utf-8" }
+    });
+  } catch {}
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const cors = {
       "Access-Control-Allow-Origin": "*",
@@ -154,6 +186,9 @@ export default {
             range: { offset: parsed.start, length: parsed.length }
           });
           if (!obj) return new Response("File not found", { status: 404, headers: cors });
+          if (parsed.start === 0 && ctx && typeof ctx.waitUntil === "function") {
+            ctx.waitUntil(recordDownload(env, key, head.size));
+          }
           return new Response(obj.body, { status: 206, headers });
         }
 
@@ -163,6 +198,9 @@ export default {
         }
         const obj = await env.MAPS_BUCKET.get(key);
         if (!obj) return new Response("File not found", { status: 404, headers: cors });
+        if (ctx && typeof ctx.waitUntil === "function") {
+          ctx.waitUntil(recordDownload(env, key, head.size));
+        }
         return new Response(obj.body, { status: 200, headers });
       }
 
@@ -630,6 +668,17 @@ export default {
         const listed = await env.MAPS_BUCKET.list({ prefix: "reports/", limit: 100 });
         return new Response(JSON.stringify({ keys: listed.objects.map(o => ({ key: o.key, size: o.size, uploaded: o.uploaded })) }, null, 2), {
           headers: { ...cors, "Content-Type": "application/json" }
+        });
+      }
+
+      // Download analytics stats (aggregate counts only, no PII)
+      if (request.method === "GET" && url.pathname === "/api/v1/stats.json") {
+        const statsObj = await env.MAPS_BUCKET.get("analytics/downloads.json");
+        const body = statsObj
+          ? await statsObj.text()
+          : JSON.stringify({ updatedAt: null, totalDownloads: 0, byFile: {} }, null, 2);
+        return new Response(body, {
+          headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-cache" }
         });
       }
 
