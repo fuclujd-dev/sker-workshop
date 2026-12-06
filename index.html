@@ -184,9 +184,11 @@
       <div class="nav-links">
         <a href="#maps">Maps</a>
         <a href="#install">How to Install</a>
+        <a href="#multiplayer">Multiplayer Testing</a>
+        <a href="#release-notes">Release Notes</a>
         <a href="#submit" onclick="openSubmitModal(); return false;">Submit Map</a>
-        <a href="#bug" onclick="openBugModal(); return false;">Report Bug</a>
-        <a id="navLoaderBtn" class="btn btn-primary" style="padding:7px 14px; font-size:13px;" href="https://sker-workshop-api.fuclu-jd.workers.dev/downloads/SkerCustomMaps_Portable_0.1.zip">Download Loader</a>
+        <a href="#bug" onclick="openBugModal(); return false;">Report / MP Test</a>
+        <a id="navLoaderBtn" class="btn btn-primary" style="padding:7px 14px; font-size:13px;" href="https://sker-workshop-api.fuclu-jd.workers.dev/downloads/v1.7.0/SkerCustomMapsLoader_v1.7.0.zip">Download v1.7.0</a>
       </div>
     </div>
   </nav>
@@ -194,31 +196,29 @@
   <header class="hero">
     <div class="wrap hero-grid">
       <div>
-        <div class="eyebrow">Community Custom Map Hub &bull; skerworkshop.xyz</div>
-        <h1>Custom Maps &amp; Portable Loader for Sker Ritual</h1>
-        <p>Browse, download, and launch community-built <code>.skermap</code> conversions directly from the in-game Workshop browser or via standalone package download.</p>
+        <div class="eyebrow">Sker Custom Maps Loader v1.7.0 — Public Beta &bull; Steam Version</div>
+        <h1>Custom Maps &amp; Loader for Sker Ritual (Steam)</h1>
+        <p>Browse, download, and play community-built <code>.skermap</code> maps in Sker Ritual (<strong>Steam version</strong>) with integrated Sker Workshop, resumable downloads, and signed updates.</p>
         <div style="background:rgba(210,153,34,0.12); border:1px solid rgba(210,153,34,0.45); color:#f0c674; border-radius:10px; padding:12px 14px; font-size:13px; margin:0 0 18px; line-height:1.5;">
-          <strong>Early Release Notice:</strong> Sker Workshop, the Portable Loader, and SkerMapStudio are brand new and actively in development. You may run into bugs — please <a href="#bug" onclick="openBugModal(); return false;" style="color:#fff; text-decoration:underline; font-weight:700;">report any issues</a> so they can be addressed!
+          <strong>Public Beta Notice (Steam Version):</strong> Single-player custom maps are <strong>officially supported</strong>. Cooperative multiplayer is <strong>experimental (opt-in, disabled by default)</strong> and not yet fully verified. <a href="#multiplayer" style="color:#fff; text-decoration:underline; font-weight:700;">Join Community MP Testing</a> or <a href="#bug" onclick="openBugModal(); return false;" style="color:#fff; text-decoration:underline; font-weight:700;">submit a report</a>.
         </div>
         <div class="cta-row">
-          <a id="heroLoaderBtn" class="btn btn-primary" href="https://sker-workshop-api.fuclu-jd.workers.dev/downloads/SkerCustomMaps_Portable_0.1.zip">
-            Download Portable Loader (.zip)
+          <a id="heroLoaderBtn" class="btn btn-primary" href="https://sker-workshop-api.fuclu-jd.workers.dev/downloads/v1.7.0/SkerCustomMapsLoader_v1.7.0.zip">
+            Download Loader v1.7.0 (.zip)
           </a>
           <a id="heroCreatorKitBtn" class="btn btn-secondary" href="https://sker-workshop-api.fuclu-jd.workers.dev/downloads/SkerMapStudio_CreatorKit.zip">
             Download Creator Kit (.zip)
           </a>
           <a class="btn btn-secondary" href="#maps">Browse Maps</a>
-          <button class="btn btn-secondary" onclick="openSubmitModal()">Submit a Map</button>
+          <button class="btn btn-secondary" onclick="openBugModal()">Report Bug / MP Test</button>
         </div>
       </div>
       <div class="loader-box">
-        <h3>SkerCustomMaps Portable Loader</h3>
-        <div id="loaderMeta" class="loader-meta">SkerCustomMaps_Portable_0.1.zip &bull; 56.7 MB</div>
+        <h3>Sker Custom Maps Loader v1.7.0 — Public Beta</h3>
+        <div id="loaderMeta" class="loader-meta">SkerCustomMapsLoader_v1.7.0.zip &bull; 55.3 MB (58,007,954 bytes) &bull; Released 2026-12-06 &bull; Steam</div>
         <ul class="loader-list">
-          <li>Zero-install portable launcher — does not overwrite Steam game files</li>
-          <li>Built-in in-game browser synced with Sker Workshop</li>
-          <li>Supports drag-and-drop <code>.skermap</code> files in <code>CustomMaps\</code></li>
-          <li>Automatic loader update checking</li>
+          <li><strong>Officially Supported:</strong> Single-player custom maps, integrated Sker Workshop (no mod.io API key), resumable downloads with progress &amp; cancel, background extraction, SHA-256 package validation, Steam discovery, RSA-2048 signed updates with rollback.</li>
+          <li><strong>Experimental (Opt-In):</strong> Co-op lobby integration, map selection sync, compatibility handshake, synchronized map load, native player sync, MP diagnostic exports.</li>
         </ul>
       </div>
     </div>
@@ -255,17 +255,74 @@
         <div class="step">
           <div class="step-num">1</div>
           <h3>Download &amp; Extract Loader</h3>
-          <p>Download <code>SkerCustomMaps_Portable_0.1.zip</code> above and extract it to any folder (outside your Sker Ritual install folder is fine).</p>
+          <p>Download <code>SkerCustomMapsLoader_v1.7.0.zip</code> above (Windows 10/11, Steam version of Sker Ritual) and extract it to a user-writable folder outside <code>Sker Ritual</code>.</p>
         </div>
         <div class="step">
           <div class="step-num">2</div>
           <h3>Add Maps to CustomMaps</h3>
-          <p>Download any <code>.skermap</code> package below and place it inside the <code>CustomMaps\</code> folder — or browse directly in-game via Sker Workshop.</p>
+          <p>Browse &amp; download maps directly in-game via <strong>Sker Workshop</strong> (no mod.io API key needed) or place <code>.skermap</code> files in <code>CustomMaps\</code>.</p>
         </div>
         <div class="step">
           <div class="step-num">3</div>
           <h3>Launch Sker Ritual</h3>
-          <p>Run <code>SkerCustomMapsLauncher.exe</code>. It temporarily stages the custom map engine, launches Sker Ritual, and cleanly restores your game directory on exit.</p>
+          <p>Run <code>SkerCustomMapsLauncher.exe</code>. It stages the standalone runtime, launches Steam Sker Ritual, and restores your game folder on exit.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="multiplayer" class="section" style="border-top:1px solid var(--border);">
+      <div class="section-head">
+        <h2>Experimental Multiplayer — Community Testing</h2>
+        <button class="btn btn-primary" onclick="openBugModal('Multiplayer successful test')">Submit MP Test Report</button>
+      </div>
+      <p style="color:var(--muted); max-width:860px; margin:0 0 16px;">Community members are invited to help test and verify cooperative custom map gameplay in <strong>private, consenting sessions</strong>. Please submit both <strong>successful test results</strong> and failures — successful reports help confirm which systems already work! We recommend <strong>Sker Catacombs</strong> as the initial test map.</p>
+      <div class="loader-box" style="margin-bottom:18px;">
+        <h3>10-Step Community Multiplayer Testing Guide</h3>
+        <ol class="loader-list" style="line-height:1.65;">
+          <li>Both players install <strong>Sker Custom Maps Loader v1.7.0</strong> (Steam version of Sker Ritual).</li>
+          <li>Both players install the exact same custom map and map version (recommended: <strong>Sker Catacombs</strong>).</li>
+          <li>Both players open <strong>Sker Workshop</strong> in-game, click <strong>Enable Experimental Multiplayer</strong>, and acknowledge the warning.</li>
+          <li>One player creates a private multiplayer lobby.</li>
+          <li>The second player joins the lobby.</li>
+          <li>The host selects the custom map and starts the match.</li>
+          <li>Both players confirm synchronized loading into the map.</li>
+          <li>Test movement, combat, enemies, rounds, wallbuy/perk purchases, and doors.</li>
+          <li>Click <strong>Export MP Diag</strong> in Sker Workshop on both clients.</li>
+          <li>Submit your results (success or failure) via the <a href="#bug" onclick="openBugModal('Multiplayer successful test'); return false;" style="color:#ff8b7e;">Multiplayer Test Report form</a>.</li>
+        </ol>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>Local-Only Custom Systems</h3>
+          <p>Door purchases/states, wallbuy purchases, perk purchases, Lucky's Weapon Cache, and custom player points are currently local-only and do not synchronize across clients yet.</p>
+        </div>
+        <div class="step">
+          <h3>Needs Live Verification</h3>
+          <p>Lobby host/join, synchronized map loading, player spawning/movement/rotation, enemy spawning/movement/damage/deaths, rounds, revival, spectating, cleanup, and disconnect/reconnect.</p>
+        </div>
+        <div class="step">
+          <h3>Troubleshooting</h3>
+          <p>Runtime logs are in <code>%LOCALAPPDATA%\SkerCatacombs\Cache_*\SkerCustomMapsLoader.log</code>. Ensure both players have matching loader v1.7.0, map version, and Experimental MP enabled.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="release-notes" class="section" style="border-top:1px solid var(--border);">
+      <div class="section-head">
+        <h2>v1.7.0 Public Beta — Release Notes &amp; Known Limitations</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>Major Improvements</h3>
+          <p>Integrated Sker Workshop, resumable HTTPS downloads with live progress &amp; cancel, background archive extraction, SHA-256 &amp; ZIP-safety validation, restored native wallbuy 3D guns, RSA-2048 signed updates with rollback, and opt-in Experimental Multiplayer with compatibility handshake.</p>
+        </div>
+        <div class="step">
+          <h3>Compatibility</h3>
+          <p>Built for <strong>Sker Ritual (Steam, Unity 6000.0.61f1)</strong> on Windows 10/11 (64-bit). Future official Sker Ritual patches may require loader updates.</p>
+        </div>
+        <div class="step">
+          <h3>Known Limitations</h3>
+          <p>Multiplayer remains experimental and unverified in live 2-client play; custom doors, wallbuys, perks, weapon cache, and points are local-only. Separate clean-VM testing is pending community/external feedback.</p>
         </div>
       </div>
     </section>
@@ -304,24 +361,71 @@
     </div>
   </div>
 
-  <!-- Bug Report Modal -->
-  <div id="bugModal" style="display:none; position:fixed; inset:0; z-index:100; background:rgba(0,0,0,0.75); align-items:center; justify-content:center; padding:16px;">
-    <div style="background:var(--card); border:1px solid var(--border); border-radius:14px; max-width:480px; width:100%; padding:24px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 style="margin:0;">Report a Bug</h3>
+  <!-- Bug & Multiplayer Test Report Modal -->
+  <div id="bugModal" style="display:none; position:fixed; inset:0; z-index:100; background:rgba(0,0,0,0.75); align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:14px; max-width:620px; width:100%; padding:24px; max-height:90vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">Submit Bug or Multiplayer Test Report</h3>
         <button class="btn btn-secondary" style="padding:4px 10px;" onclick="closeBugModal()">Close</button>
       </div>
-      <p style="color:var(--muted); font-size:13px; margin:0 0 14px;">Found an issue with the Portable Loader, Creator Studio, website, or a map? Send a report to <strong>fuclu.jd@gmail.com</strong>.</p>
+      <div style="background:rgba(59,130,246,0.10); border:1px solid rgba(59,130,246,0.35); border-radius:8px; padding:10px 12px; font-size:12px; color:#c7d0e2; margin-bottom:12px;">
+        <strong>Privacy Notice:</strong> Only the fields and files you explicitly attach below are submitted to Sker Workshop private storage for debugging. Logs are never auto-uploaded without your consent and are never publicly listed. Review your files before attaching.
+      </div>
       <div style="display:flex; flex-direction:column; gap:10px;">
-        <select id="bugArea" class="search-box">
-          <option value="Portable Loader">Portable Loader</option>
-          <option value="Creator Studio (SkerMapStudio)">Creator Studio (SkerMapStudio)</option>
-          <option value="Website (skerworkshop.xyz)">Website (skerworkshop.xyz)</option>
-          <option value="Custom Map">Custom Map</option>
+        <select id="bugArea" class="search-box" onchange="toggleMpFields()">
+          <option value="Launcher issue">Launcher issue</option>
+          <option value="Installation issue">Installation issue</option>
+          <option value="Workshop download issue">Workshop download issue</option>
+          <option value="Custom map issue">Custom map issue</option>
+          <option value="Multiplayer issue">Multiplayer issue</option>
+          <option value="Multiplayer successful test">Multiplayer successful test</option>
+          <option value="Performance issue">Performance issue</option>
+          <option value="Compatibility issue">Compatibility issue</option>
+          <option value="Feature request">Feature request</option>
+          <option value="Other">Other</option>
         </select>
-        <input id="bugContact" class="search-box" placeholder="Your Discord / Email (optional)" />
-        <textarea id="bugDetails" class="search-box" rows="4" placeholder="Describe what happened and how to reproduce it..."></textarea>
-        <button id="bugBtn" class="btn btn-primary" onclick="submitBugReport()">Send Bug Report</button>
+        <input id="bugContact" class="search-box" placeholder="Your Discord / Contact (optional)" />
+
+        <div id="mpFields" style="display:none; flex-direction:column; gap:8px; padding:12px; border:1px solid var(--border); border-radius:10px; background:var(--bg-elev);">
+          <div style="font-size:13px; font-weight:700;">Multiplayer Session Details</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <input id="mpLoaderVer" class="search-box" placeholder="Loader Version (e.g. 1.7.0)" value="1.7.0" />
+            <input id="mpGameVer" class="search-box" placeholder="Game Version (Steam)" value="Steam (6000.0.61f1)" />
+            <input id="mpMapName" class="search-box" placeholder="Map Name (e.g. Sker Catacombs)" />
+            <input id="mpMapIdVer" class="search-box" placeholder="Map ID &amp; Version (e.g. skercatacombs 1.0.0)" />
+            <input id="mpPlayers" class="search-box" placeholder="Players (e.g. 2)" value="2" />
+            <select id="mpRole" class="search-box">
+              <option value="Host">Role: Host</option>
+              <option value="Client">Role: Client</option>
+            </select>
+            <input id="mpWinVer" class="search-box" placeholder="Windows Version (e.g. Win 11)" />
+            <input id="mpRuntimeVer" class="search-box" placeholder="Runtime Version (e.g. 1.7.0)" value="1.7.0" />
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">Feature Results:</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:12px;">
+            <label>Lobby Creation <select id="stLobbyCreate" class="search-box"><option>Working</option><option>Partially working</option><option>Not working</option><option selected>Not tested</option></select></label>
+            <label>Lobby Joining <select id="stLobbyJoin" class="search-box"><option>Working</option><option>Partially working</option><option>Not working</option><option selected>Not tested</option></select></label>
+            <label>Map Loading <select id="stMapLoad" class="search-box"><option>Working</option><option>Partially working</option><option>Not working</option><option selected>Not tested</option></select></label>
+            <label>Player Spawning <select id="stSpawn" class="search-box"><option>Working</option><option>Partially working</option><option>Not working</option><option selected>Not tested</option></select></label>
+            <label>Player Visibility <select id="stVis" class="search-box"><option>Working</option><option>Partially working</option><option>Not working</option><option selected>Not tested</option></select></label>
+            <label>Movement Sync <select id="stMove" class="search-box"><option>Working</option><option>Partially working</option><option>Not working</option><option selected>Not tested</option></select></label>
+            <label>Enemy Sync <select id="stEnemy" class="search-box"><option>Working</option><option>Partially working</option><option>Not working</option><option selected>Not tested</option></select></label>
+            <label>Round Sync <select id="stRound" class="search-box"><option>Working</option><option>Partially working</option><option>Not working</option><option selected>Not tested</option></select></label>
+            <label>Door Sync <select id="stDoor" class="search-box"><option>Working</option><option>Partially working</option><option>Not working</option><option selected>Not tested</option></select></label>
+            <label>Weapon Purchases <select id="stWeapon" class="search-box"><option>Working</option><option>Partially working</option><option>Not working</option><option selected>Not tested</option></select></label>
+            <label>Perk Purchases <select id="stPerk" class="search-box"><option>Working</option><option>Partially working</option><option>Not working</option><option selected>Not tested</option></select></label>
+          </div>
+          <input id="mpCrash" class="search-box" placeholder="Disconnect or crash info (if any)" />
+          <textarea id="mpSteps" class="search-box" rows="2" placeholder="Steps to reproduce / test notes..."></textarea>
+        </div>
+
+        <textarea id="bugDetails" class="search-box" rows="4" placeholder="Describe what happened (or your successful test summary)..."></textarea>
+        <div style="font-size:12px; color:var(--muted);">
+          Optional attachments (max 3 files, 2 MB each: <code>.txt</code>, <code>.log</code>, <code>.json</code>, <code>.png</code>, <code>.jpg</code>, <code>.webp</code>; not required for successful tests):
+          <input id="bugFiles" type="file" multiple accept=".txt,.log,.json,.png,.jpg,.jpeg,.webp" style="display:block; margin-top:6px; color:var(--muted);" onchange="previewAttachments()" />
+          <div id="bugFilePreview" style="margin-top:4px; color:#c7d0e2;"></div>
+        </div>
+        <button id="bugBtn" class="btn btn-primary" onclick="submitBugReport()">Submit Report</button>
         <div id="bugStatus" style="font-size:13px; color:var(--muted);"></div>
       </div>
     </div>
@@ -416,8 +520,22 @@
 
     function openSubmitModal() { document.getElementById('submitModal').style.display = 'flex'; }
     function closeSubmitModal() { document.getElementById('submitModal').style.display = 'none'; }
-    function openBugModal() { document.getElementById('bugModal').style.display = 'flex'; }
+    function openBugModal(presetCategory) {
+      if (presetCategory) document.getElementById('bugArea').value = presetCategory;
+      toggleMpFields();
+      document.getElementById('bugModal').style.display = 'flex';
+    }
     function closeBugModal() { document.getElementById('bugModal').style.display = 'none'; }
+    function toggleMpFields() {
+      const cat = document.getElementById('bugArea').value;
+      document.getElementById('mpFields').style.display = (cat === 'Multiplayer issue' || cat === 'Multiplayer successful test') ? 'flex' : 'none';
+    }
+    function previewAttachments() {
+      const files = document.getElementById('bugFiles').files;
+      const out = [];
+      for (let i = 0; i < files.length; i++) out.push(`${files[i].name} (${(files[i].size/1024).toFixed(1)} KB)`);
+      document.getElementById('bugFilePreview').textContent = out.length ? 'Selected: ' + out.join(', ') : '';
+    }
 
     async function submitBugReport() {
       const area = document.getElementById('bugArea').value;
@@ -425,25 +543,65 @@
       const details = document.getElementById('bugDetails').value.trim();
       const status = document.getElementById('bugStatus');
       const btn = document.getElementById('bugBtn');
-      if (!details) { status.style.color = '#f85149'; status.textContent = 'Please describe the bug first.'; return; }
+      const files = document.getElementById('bugFiles').files;
+      if (!details) { status.style.color = '#f85149'; status.textContent = 'Please enter a summary/description first.'; return; }
 
       btn.disabled = true;
       status.style.color = 'var(--muted)';
-      status.textContent = 'Sending bug report...';
+      status.textContent = 'Submitting report...';
       try {
-        await fetch('https://sker-workshop-api.fuclu-jd.workers.dev/api/v1/bug', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ area, contact, details, page: location.href })
-        });
-      } catch {}
+        const isMp = (area === 'Multiplayer issue' || area === 'Multiplayer successful test');
+        const mpPayload = isMp ? {
+          loaderVersion: document.getElementById('mpLoaderVer').value,
+          gameVersion: document.getElementById('mpGameVer').value,
+          runtimeVersion: document.getElementById('mpRuntimeVer').value,
+          mapName: document.getElementById('mpMapName').value,
+          mapIdVersion: document.getElementById('mpMapIdVer').value,
+          playerCount: document.getElementById('mpPlayers').value,
+          role: document.getElementById('mpRole').value,
+          windowsVersion: document.getElementById('mpWinVer').value,
+          lobbyCreation: document.getElementById('stLobbyCreate').value,
+          lobbyJoining: document.getElementById('stLobbyJoin').value,
+          mapLoading: document.getElementById('stMapLoad').value,
+          playerSpawning: document.getElementById('stSpawn').value,
+          playerVisibility: document.getElementById('stVis').value,
+          movementSync: document.getElementById('stMove').value,
+          enemySync: document.getElementById('stEnemy').value,
+          roundSync: document.getElementById('stRound').value,
+          doorSync: document.getElementById('stDoor').value,
+          weaponPurchase: document.getElementById('stWeapon').value,
+          perkPurchase: document.getElementById('stPerk').value,
+          disconnectOrCrash: document.getElementById('mpCrash').value,
+          stepsToReproduce: document.getElementById('mpSteps').value
+        } : null;
 
-      const subject = encodeURIComponent(`[Sker Workshop Bug] ${area}`);
-      const body = encodeURIComponent(`Area: ${area}\nContact: ${contact}\n\nDetails:\n${details}\n`);
-      window.location.href = `mailto:fuclu.jd@gmail.com?subject=${subject}&body=${body}`;
-      status.style.color = '#3fb950';
-      status.textContent = 'Bug report logged! Opening your email client to send to fuclu.jd@gmail.com.';
-      btn.disabled = false;
+        let res;
+        if (files && files.length > 0) {
+          const fd = new FormData();
+          fd.append('category', area);
+          fd.append('contact', contact);
+          fd.append('details', details);
+          fd.append('page', location.href);
+          if (mpPayload) fd.append('multiplayer', JSON.stringify(mpPayload));
+          for (let i = 0; i < Math.min(3, files.length); i++) fd.append('attachment_' + i, files[i]);
+          res = await fetch('https://sker-workshop-api.fuclu-jd.workers.dev/api/v1/bug', { method: 'POST', body: fd });
+        } else {
+          res = await fetch('https://sker-workshop-api.fuclu-jd.workers.dev/api/v1/bug', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ category: area, area, contact, details, page: location.href, multiplayer: mpPayload })
+          });
+        }
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Submission failed');
+        status.style.color = '#3fb950';
+        status.textContent = `Report submitted! Report ID: ${data.reportId}`;
+      } catch (err) {
+        status.style.color = '#f85149';
+        status.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     async function submitMap() {
