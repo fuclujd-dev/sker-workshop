@@ -5,39 +5,22 @@
   "data": [
     {
       "id": 1,
-      "name": "Nuketown Zombies (BO2)",
-      "summary": "Faithful Black Ops II Nuketown Zombies conversion with authentic T6 clipMap_t collision, BO2 perk machines, wallbuys, and HDRI skybox.",
-      "game": "Call of Duty: Black Ops II",
-      "tags": ["BO2", "Survival", "QuantaDev"],
+      "name": "Sker Catacombs",
+      "summary": "Custom map for Sker Ritual.",
+      "game": "Sker Ritual",
+      "tags": [
+        "Community"
+      ],
       "submitted_by": {
-        "username": "QuantaDev"
+        "username": "Fuclu"
       },
       "modfile": {
-        "filename": "zm_nuked.skermap",
-        "filesize": 154683518,
-        "version": "0.9.8",
-        "date_added": 1733090400,
+        "filename": "skercatacombs.skermap",
+        "filesize": 341368599,
+        "version": "1.0.0",
+        "date_added": 1796207187,
         "download": {
-          "binary_url": "https://github.com/fuclujd-dev/sker-workshop/releases/download/maps-v1/zm_nuked.skermap"
-        }
-      }
-    },
-    {
-      "id": 2,
-      "name": "Buried (BO2) [Preview]",
-      "summary": "Black Ops II Buried conversion featuring 3,029 authentic T6 clipMap_t collision brushes, 158 enemy spawns, and 16 doors.",
-      "game": "Call of Duty: Black Ops II",
-      "tags": ["BO2", "Preview", "QuantaDev"],
-      "submitted_by": {
-        "username": "QuantaDev"
-      },
-      "modfile": {
-        "filename": "zm_buried.skermap",
-        "filesize": 15170413,
-        "version": "0.9.8-preview",
-        "date_added": 1733090400,
-        "download": {
-          "binary_url": "https://github.com/fuclujd-dev/sker-workshop/releases/download/maps-v1/zm_buried.skermap"
+          "binary_url": "https://sker-workshop-api.fuclu-jd.workers.dev/maps/skercatacombs.skermap"
         }
       }
     }
