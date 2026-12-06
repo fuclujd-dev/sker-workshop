@@ -156,6 +156,7 @@
     .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
     .step {
       background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+      min-width: 0; overflow-wrap: anywhere;
     }
     .step-num {
       width: 28px; height: 28px; border-radius: 7px; background: rgba(217, 56, 41, 0.18);
@@ -164,7 +165,10 @@
     .step h3 { margin: 0 0 6px; font-size: 16px; }
     .step p { margin: 0; color: var(--muted); font-size: 13px; }
 
-    code { background: #1e2330; padding: 2px 6px; border-radius: 5px; font-size: 12px; color: #e2e8f0; }
+    code {
+      background: #1e2330; padding: 2px 6px; border-radius: 5px; font-size: 12px; color: #e2e8f0;
+      overflow-wrap: anywhere; word-break: break-word;
+    }
     footer {
       margin-top: 32px; padding: 28px 0; border-top: 1px solid var(--border);
       color: var(--muted); font-size: 13px;
@@ -186,6 +190,7 @@
         <a href="#install">How to Install</a>
         <a href="#multiplayer">Multiplayer Testing</a>
         <a href="#release-notes">Release Notes</a>
+        <a href="#creators">Creators &amp; Kit</a>
         <a href="#submit" onclick="openSubmitModal(); return false;">Submit Map</a>
         <a href="#bug" onclick="openBugModal(); return false;">Report / MP Test</a>
         <a id="navLoaderBtn" class="btn btn-primary" style="padding:7px 14px; font-size:13px;" href="https://sker-workshop-api.fuclu-jd.workers.dev/downloads/v1.7.0/SkerCustomMapsLoader_v1.7.0.zip">Download v1.7.0</a>
@@ -326,6 +331,39 @@
         </div>
       </div>
     </section>
+
+    <section id="creators" class="section" style="border-top:1px solid var(--border);">
+      <div class="section-head">
+        <h2>Creators &amp; Map Studio Kit</h2>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://sker-workshop-api.fuclu-jd.workers.dev/downloads/SkerMapStudio_CreatorKit.zip">Download Creator Kit (.zip)</a>
+          <button class="btn btn-secondary" onclick="openSubmitModal()">Submit .skermap</button>
+        </div>
+      </div>
+      <p style="color:var(--muted); max-width:860px; margin:0 0 18px;">Build custom Horde maps for <strong>Sker Ritual (Steam)</strong> with <strong>Sker Map Studio — Creator Kit</strong>. The Unity template comes pre-configured with <strong>HDRP 17.0.4</strong>, <strong>AI Navigation 2.0.9</strong>, and <code>Assets/SkerKit</code>.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Unity Hub Setup (6000.0.60f1)</h3>
+          <p>Install Unity Editor <code>6000.0.60f1</code> in Unity Hub, unzip <code>SkerMapStudio_CreatorKit.zip</code>, click <strong>Add &rarr; Add project from disk</strong>, and select the template root folder (not <code>Assets/</code>).</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Build in Map Studio</h3>
+          <p>Open <code>Sker Tools &gt; Map Studio</code> (<strong>Tab 1: Scene &amp; Palette</strong>), create a starter scene, and place <code>Sker_PlayerSpawn</code>, <code>Sker_Resurrection</code>, <code>Sker_EnemySpawner_*</code>, <code>Sker_Door_*</code>, <code>Sker_WallBuy_*</code>, <code>Sker_Perk_*</code>, <code>Sker_WeaponCache_950</code>, <code>Sker_AmmoCrate_500</code>, <code>Sker_PowerSwitch</code>, and <code>Sker_SuperCharger_5000</code>.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Validate, Bake &amp; Export</h3>
+          <p>On <strong>Tab 2: Validate &amp; Build</strong>, enter <strong>Map ID</strong>, <strong>Display Name</strong>, <strong>Author</strong>, <strong>Version</strong>, and <strong>Description</strong>, then run <strong>1. Validate Map &rarr; 2. Bake NavMesh &rarr; 3. Capture Preview &rarr; 4. Build .skermap Package</strong>.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h3>Test &amp; Submit to Workshop</h3>
+          <p>Drop <code>&lt;map_id&gt;.skermap</code> into <code>CustomMaps\</code> inside your v1.7.0 loader folder to test locally with <code>SkerCustomMapsLauncher.exe</code>, then use <a href="#submit" onclick="openSubmitModal(); return false;" style="color:#ff8b7e;">Submit Map</a> to publish to Sker Workshop.</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -334,6 +372,7 @@
       <div style="display:flex; gap:16px;">
         <a href="#maps">Browse Maps</a>
         <a href="#install">Install Guide</a>
+        <a href="#creators">Creators &amp; Kit</a>
         <a href="#submit" onclick="openSubmitModal(); return false;">Submit Map</a>
         <a href="#bug" onclick="openBugModal(); return false;">Report Bug</a>
       </div>
