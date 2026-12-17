@@ -1,11 +1,11 @@
 ﻿{
-    "signature":  "ds8RYdQwdqOAMW0ftIHAjoDEksdm2ZlY4DXu933sWKED75LpVCGGqoR8/N2BatqxaLSo+nj8gmHd+mxUl/90K3wR4yg3bzDHR4XRTVCaOpVJpIoaAij11U8nhbGgUZSdAnmYsUWr2FX6vNG9Zu5ROQc3/EsKiOKnxBjM/GYiHZCnuDjgo4XruTpHEOV/XuPf3qM81zLZZf26dH8ORH+r1ShskBI72wQ7UhiztSjbTvRaR+O3Fs+F+IU42cr+bddLkUEiDSBl7ErHnl3ioogQ8rk/xXb/oNF0NK20WCtu0AUpBM/RV1trFu9Oo5/TJg1oCx8gIJf3vfd2mWRxd9pXeg==",
+    "signature":  "n0TFgx5gmndbt+ibipGa9nKdb9PeOkm5fBsYpUXEPCQjlPqIXBgt3o/va2BqYKvnJllWXtTb/yWs1DN0AlMDHgZVE7RHq+bA7fzAHP8o6nMzp932e/9mG1jYKZdWq1qax47Cr2B/lZ6x9MBkP0exq/yHzDi5F7OqBsYd+OsdIOIoh3EidpZgbZJ99DkW0O/iG81JNQBBLJCY0+gEb3fP8h1oAyQQB3VnOlb7JKubUmW6QihxpU/3+cTDBgBpZzXqeSam6wjh5TCFS+J4qDeEAHjNTCx8tak0afSYTUUszVp4qDZYSIxzQoC8wzObBIlgcHbSbGbwXbnNIeViAsXPEg==",
     "filename":  "SkerCustomMapsLoader_v1.7.1_Public_Dec17.zip",
-    "size":  119943027,
+    "size":  57985988,
     "version":  "1.7.1",
-    "etag":  "\"57172289f6b799a389f9d1606084cedcd7c6f833ba7e7d0045576a305ef42272\"",
-    "sha256":  "57172289f6b799a389f9d1606084cedcd7c6f833ba7e7d0045576a305ef42272",
+    "etag":  "\"26bba065de71de9afd1172a18b553edc97453343ed863e4deb406199b47f29c6\"",
+    "sha256":  "26bba065de71de9afd1172a18b553edc97453343ed863e4deb406199b47f29c6",
     "download_url":  "https://sker-workshop-api.fuclu-jd.workers.dev/downloads/v1.7.1/SkerCustomMapsLoader_v1.7.1_Public_Dec17.zip",
-    "updated_at":  "2026-12-17T22:18:07.0734100Z",
+    "updated_at":  "2026-12-17T22:36:35.3470947Z",
     "available":  true
 }
